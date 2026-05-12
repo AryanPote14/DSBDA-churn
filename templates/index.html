@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnSight — Customer Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:        #0c0f1a;
+      --surface:   #131726;
+      --card:      #1a1f35;
+      --border:    #252c45;
+      --accent:    #4f7cff;
+      --accent2:   #ff5f87;
+      --accent3:   #00e5a0;
+      --text:      #e8eaf2;
+      --muted:     #6b7499;
+      --radius:    14px;
+      --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(79,124,255,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(255,95,135,0.08) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(0,229,160,0.05) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 44px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .logo-tag {
+        visibility: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(79,124,255,0.12);
+      border: 1px solid rgba(79,124,255,0.3);
+      border-radius: 100px;
+      padding: 5px 14px 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .logo-tag .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #e8eaf2 0%, #9ba8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      margin-top: 10px;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+      animation: fadeUp 0.6s ease 0.15s both;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 24px 20px; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full-width { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    input[type="number"],
+    select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 11px 14px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      width: 100%;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7499' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-color: var(--surface);
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,124,255,0.15);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* Slider for Discount Usage */
+    .slider-field { gap: 10px; }
+
+    .slider-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 100px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,124,255,0.25);
+      cursor: pointer;
+      transition: box-shadow var(--transition);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 0 5px rgba(79,124,255,0.35);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      cursor: pointer;
+    }
+
+    .slider-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 28px 0;
+    }
+
+    .btn-predict {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--accent) 0%, #6b8fff 100%);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 4px 24px rgba(79,124,255,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-predict::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+      pointer-events: none;
+    }
+
+    .btn-predict:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 32px rgba(79,124,255,0.45);
+    }
+
+    .btn-predict:active { transform: translateY(0); }
+
+    .result-panel {
+      margin-top: 28px;
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      border: 1px solid;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .result-panel.churn {
+      background: rgba(255,95,135,0.07);
+      border-color: rgba(255,95,135,0.35);
+    }
+
+    .result-panel.no-churn {
+      background: rgba(0,229,160,0.07);
+      border-color: rgba(0,229,160,0.35);
+    }
+
+    .result-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .result-verdict {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .result-panel.churn .result-verdict  { color: var(--accent2); }
+    .result-panel.no-churn .result-verdict { color: var(--accent3); }
+
+    .prob-bars { visibility: hidden;display: flex; flex-direction: column; gap: 12px; }
+
+    .prob-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .prob-name {
+      width: 80px;
+      color: var(--muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .prob-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .prob-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .prob-fill.churn-fill  { background: linear-gradient(90deg, #ff5f87, #ff8fb0); }
+    .prob-fill.stay-fill   { background: linear-gradient(90deg, #00e5a0, #6af9c4); }
+
+    .prob-pct { width: 42px; text-align: right; font-weight: 500; }
+
+    .error-panel {
+      margin-top: 20px;
+      background: rgba(255,95,135,0.07);
+      border: 1px solid rgba(255,95,135,0.3);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 14px;
+      color: #ff8fa8;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 48px;
+      animation: fadeUp 0.6s ease 0.3s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.85); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <header>
+    <div class="logo-tag"><span class="dot"></span> ML-Powered Prediction</div>
+    <h1>Customer Churn Intelligence</h1>
+    <p class="subtitle">Random Forest Classifier &nbsp;·&nbsp; 2,000-row dataset &nbsp;·&nbsp; Real-time risk assessment</p>
+  </header>
+
+  <div class="card">
+    <div class="card-title">Customer Profile</div>
+
+    <form action="/predict" method="POST">
+
+      <div class="form-grid">
+
+        <!-- Age -->
+        <div class="field">
+          <label for="age">Age</label>
+          <input type="number" id="age" name="age" min="18" max="100" step="1"
+            placeholder="e.g. 34"
+            value="{{ form_data.age if form_data else '' }}" required />
+        </div>
+
+        <!-- Gender -->
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="" disabled {% if not form_data %}selected{% endif %}>Select gender</option>
+            <option value="0" {% if form_data and form_data.gender == '0' %}selected{% endif %}>Male</option>
+            <option value="1" {% if form_data and form_data.gender == '1' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+
+        <!-- Annual Income -->
+        <div class="field">
+          <label for="annual_income">Annual Income ($)</label>
+          <input type="number" id="annual_income" name="annual_income"
+            min="1000" max="10000000" step="500"
+            placeholder="e.g. 75000"
+            value="{{ form_data.annual_income if form_data else '' }}" required />
+        </div>
+
+        <!-- Spending Score -->
+        <div class="field">
+          <label for="spending_score">Spending Score (1–100)</label>
+          <input type="number" id="spending_score" name="spending_score"
+            min="1" max="100" step="1"
+            placeholder="e.g. 62"
+            value="{{ form_data.spending_score if form_data else '' }}" required />
+        </div>
+
+        <!-- Membership Years -->
+        <div class="field">
+          <label for="membership_years">Membership Years</label>
+          <input type="number" id="membership_years" name="membership_years"
+            min="0" max="50" step="0.1"
+            placeholder="e.g. 3.2"
+            value="{{ form_data.membership_years if form_data else '' }}" required />
+        </div>
+
+        <!-- Online Purchases -->
+        <div class="field">
+          <label for="online_purchases">Online Purchases (last year)</label>
+          <input type="number" id="online_purchases" name="online_purchases"
+            min="0" max="500" step="1"
+            placeholder="e.g. 24"
+            value="{{ form_data.online_purchases if form_data else '' }}" required />
+        </div>
+
+        <!-- Discount Usage (float 0.0–1.0) -->
+        <div class="field slider-field full-width">
+          <label for="discount_usage">Discount Usage Rate (0.0 = Never &nbsp;→&nbsp; 1.0 = Always)</label>
+          <div class="slider-wrapper">
+            <input type="range" id="discount_usage" name="discount_usage"
+              min="0" max="1" step="0.01"
+              value="{{ form_data.discount_usage if form_data else '0.5' }}"
+              oninput="document.getElementById('discount_val').textContent = parseFloat(this.value).toFixed(2)" />
+            <span class="slider-value" id="discount_val">
+              {{ '%.2f'|format(form_data.discount_usage|float) if form_data else '0.50' }}
+            </span>
+          </div>
+          <div class="slider-labels"><span>0.00 — Never</span><span>0.50 — Sometimes</span><span>1.00 — Always</span></div>
+        </div>
+
+      </div>
+
+      <div class="divider"></div>
+
+      <button type="submit" class="btn-predict">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>
+        </svg>
+        Predict Churn Risk
+      </button>
+
+    </form>
+
+    {% if result %}
+    <div class="result-panel {{ 'churn' if result == 'Churn' else 'no-churn' }}">
+      <div class="result-label">Prediction Result</div>
+      <div class="result-verdict">
+        {% if result == 'Churn' %}
+          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+          Customer Will Churn
+        {% else %}
+          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/>
+          </svg>
+          Customer Will Stay
+        {% endif %}
+      </div>
+
+      <div class="prob-bars">
+        <div class="prob-row">
+          <span class="prob-name">Churn</span>
+          <div class="prob-track">
+            <div class="prob-fill churn-fill" style="width: {{ churn_prob }}%"></div>
+          </div>
+          <span class="prob-pct">{{ churn_prob }}%</span>
+        </div>
+        <div class="prob-row">
+          <span class="prob-name">Stay</span>
+          <div class="prob-track">
+            <div class="prob-fill stay-fill" style="width: {{ no_churn_prob }}%"></div>
+          </div>
+          <span class="prob-pct">{{ no_churn_prob }}%</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="error-panel">⚠ &nbsp; {{ error }}</div>
+    {% endif %}
+
+  </div>
+
+  <footer>
+    Powered by Random Forest Classifier &nbsp;·&nbsp; Flask + scikit-learn &nbsp;·&nbsp; ChurnSight v1.0
+  </footer>
+
+</div>
+
+</body>
+</html>
